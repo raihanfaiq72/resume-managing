@@ -3,19 +3,27 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class CvSections extends Model
 {
     protected $table = "cv_sections";
     protected $guarded = ["id"];
 
-    public function cv_id()
+    protected function casts(): array
     {
-        return $this->belongsTo(Cvs::class, "cv_id");
+        return [
+            'content' => 'array',
+        ];
     }
 
-    public function section_type_id()
+    public function cv(): BelongsTo
     {
-        return $this->belongsTo(SectionTypes::class, "section_type_id");
+        return $this->belongsTo(Cvs::class, 'cv_id');
+    }
+
+    public function sectionType(): BelongsTo
+    {
+        return $this->belongsTo(SectionTypes::class, 'section_type_id');
     }
 }

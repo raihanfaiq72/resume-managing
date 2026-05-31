@@ -3,19 +3,27 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class SectionLibrary extends Model
 {
     protected $table = "section_libraries";
     protected $guarded = ["id"];
 
-    public function users()
+    protected function casts(): array
     {
-        return $this->belongsTo(User::class, "user_id");
+        return [
+            'content' => 'array',
+        ];
     }
 
-    public function section_type_id()
+    public function user(): BelongsTo
     {
-        return $this->belongsTo(SectionTypes::class, "section_type_id");
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function sectionType(): BelongsTo
+    {
+        return $this->belongsTo(SectionTypes::class, 'section_type_id');
     }
 }
