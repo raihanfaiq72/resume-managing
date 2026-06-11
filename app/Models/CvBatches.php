@@ -20,4 +20,9 @@ class CvBatches extends Model
     {
         return $this->hasMany(Cvs::class, 'batch_id');
     }
+
+    public function stages(): HasMany
+    {
+        return $this->hasMany(RecruitmentStages::class, 'batch_id');
+    }
 }

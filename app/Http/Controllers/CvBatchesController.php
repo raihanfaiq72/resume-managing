@@ -3,91 +3,60 @@
 namespace App\Http\Controllers;
 
 use App\Models\CvBatches;
+use App\Services\BatchService;
 use Illuminate\Http\Request;
 
 class CvBatchesController extends Controller
 {
-    private string $views = "CvBatches.";
-    private string $route = "cv-batches.";
+    public function __construct(protected BatchService $batchService) {}
 
     public function index()
     {
-        return view($this->views . "index", [
-            "data" => CvBatches::where("user_id", auth()->id())
-                ->latest()
-                ->get(),
+        return view('cv-batches.index', [
+            'batches' => $this->batchService->getAllForUser(auth()->id()),
         ]);
     }
 
     public function store(Request $request)
     {
-        try {
-            $validated = $request->validate($this->rules());
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'description' => 'nullable|string',
+        ]);
 
-            CvBatches::create([
-                "name" => $validated["name"],
-                "description" => $validated["description"] ?? null,
-                "user_id" => auth()->id(),
-            ]);
+        $this->batchService->create($validated, auth()->id());
 
-            return redirect()
-                ->back()
-                ->with("success", "Batch created successfully");
-        } catch (\Exception $e) {
-            return redirect()
-                ->back()
-                ->withInput()
-                ->with("error", $e->getMessage());
-        }
+        return redirect()->back()->with('success', 'Batch created successfully');
     }
 
-    public function update(Request $request, $id)
+    public function show(CvBatches $cvBatch)
     {
-        try {
-            $validated = $request->validate($this->rules());
+        $this->batchService->authorize($cvBatch, auth()->id());
 
-            $batch = CvBatches::where("id", $id)
-                ->where("user_id", auth()->id())
-                ->firstOrFail();
-
-            $batch->update([
-                "name" => $validated["name"],
-                "description" => $validated["description"] ?? null,
-            ]);
-
-            return redirect()
-                ->back()
-                ->with("success", "Batch updated successfully");
-        } catch (\Exception $e) {
-            return redirect()
-                ->back()
-                ->withInput()
-                ->with("error", $e->getMessage());
-        }
+        return view('cv-batches.show', [
+            'batch' => $this->batchService->getWithCvs($cvBatch->id, auth()->id()),
+        ]);
     }
 
-    public function destroy($id)
+    public function update(Request $request, CvBatches $cvBatch)
     {
-        try {
-            $batch = CvBatches::where("id", $id)
-                ->where("user_id", auth()->id())
-                ->firstOrFail();
+        $this->batchService->authorize($cvBatch, auth()->id());
 
-            $batch->delete();
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'description' => 'nullable|string',
+        ]);
 
-            return redirect()
-                ->back()
-                ->with("success", "Batch deleted successfully");
-        } catch (\Exception $e) {
-            return redirect()->back()->with("error", $e->getMessage());
-        }
+        $this->batchService->update($cvBatch, $validated);
+
+        return redirect()->back()->with('success', 'Batch updated successfully');
     }
 
-    private function rules(): array
+    public function destroy(CvBatches $cvBatch)
     {
-        return [
-            "name" => "required|string|max:255",
-            "description" => "nullable|string",
-        ];
+        $this->batchService->authorize($cvBatch, auth()->id());
+        $this->batchService->delete($cvBatch);
+
+        return redirect()->route('cv-batches.index')->with('success', 'Batch deleted successfully');
     }
 }

@@ -33,6 +33,11 @@ class Cvs extends Model
         return $this->hasMany(CvSections::class, 'cv_id');
     }
 
+    public function stage(): BelongsTo
+    {
+        return $this->belongsTo(RecruitmentStages::class, 'stage_id');
+    }
+
     public function sectionLibraries()
     {
         return $this->belongsToMany(SectionLibrary::class, 'cv_section_libraries', 'cv_id', 'section_library_id');
